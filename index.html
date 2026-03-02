@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Irregular Verbs Slot Machine</title>
+<style>
+:root{--primary:#7c3aed;--secondary:#a78bfa;--accent:#f59e0b;--bg:#1e1b4b;--text:#f5f3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:20px}
+h1{font-size:1.9rem;text-align:center;margin-bottom:5px;background:linear-gradient(90deg,var(--accent),var(--secondary));-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:2px}
+.sub{font-size:.8rem;color:var(--secondary);margin-bottom:16px;letter-spacing:1px}
+.machine{background:linear-gradient(145deg,#2d2060,#1a1040);border:4px solid var(--accent);border-radius:24px;padding:22px;width:100%;max-width:500px;box-shadow:0 0 40px rgba(124,58,237,.5),inset 0 0 20px rgba(0,0,0,.5);position:relative}
+.machine::before{content:'🎰';font-size:1.8rem;position:absolute;top:-20px;left:50%;transform:translateX(-50%)}
+.lights{display:flex;justify-content:space-around;margin-bottom:12px}
+.light{width:11px;height:11px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);animation:blink 1s infinite alternate}
+.light:nth-child(2n){animation-delay:.25s}.light:nth-child(3n){animation-delay:.5s}
+@keyframes blink{from{opacity:1}to{opacity:.2}}
+.reel-box{background:#000;border:3px solid var(--accent);border-radius:14px;padding:10px;margin-bottom:16px;box-shadow:inset 0 0 30px rgba(0,0,0,.8),0 0 20px rgba(245,158,11,.3);overflow:hidden}
+.reel-win{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:110px}
+.reel-word{font-size:2.5rem;font-weight:900;color:var(--accent);text-shadow:0 0 20px var(--accent);letter-spacing:3px;text-align:center;font-family:'Courier New',monospace}
+.reel-word.spinning{animation:sw .08s linear infinite}
+@keyframes sw{0%{transform:translateY(-100%);opacity:.3}50%{transform:translateY(0);opacity:1}100%{transform:translateY(100%);opacity:.3}}
+.rlabel{font-size:.65rem;color:var(--secondary);letter-spacing:3px;text-transform:uppercase;margin-top:4px}
+.badge{display:inline-block;font-size:.6rem;padding:2px 8px;border-radius:20px;background:rgba(124,58,237,.3);border:1px solid var(--primary);color:var(--secondary);letter-spacing:1px;text-transform:uppercase;margin-top:4px}
+.forms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px}
+.fc{background:rgba(0,0,0,.4);border:2px solid #4c1d95;border-radius:10px;padding:10px 6px;text-align:center;transition:all .4s}
+.fc.revealed{border-color:var(--accent);box-shadow:0 0 12px rgba(245,158,11,.4)}
+.fn{font-size:.58rem;color:var(--secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:4px}
+.fv{font-size:1rem;font-weight:700;color:var(--accent);font-family:'Courier New',monospace;min-height:22px;letter-spacing:1px}
+.fv.h{color:#4c1d95;letter-spacing:3px}
+.prog{margin-bottom:14px}
+.pi{display:flex;justify-content:space-between;font-size:.72rem;color:var(--secondary);margin-bottom:4px}
+.pb{background:#1e1b4b;border-radius:20px;height:9px;overflow:hidden;border:1px solid #4c1d95}
+.pf{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:20px;transition:width .5s ease}
+.brow{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;justify-content:center}
+button{border:none;border-radius:10px;padding:9px 16px;font-size:.9rem;font-weight:700;cursor:pointer;letter-spacing:1px;transition:all .2s;text-transform:uppercase;box-shadow:0 4px 12px rgba(0,0,0,.4)}
+button:hover{transform:translateY(-2px);filter:brightness(1.1)}
+button:active{transform:scale(.96)}
+button:disabled{opacity:.4;cursor:not-allowed;transform:none;filter:none}
+#sb{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-size:1rem;padding:11px 28px;flex:1;min-width:130px}
+#cb{background:linear-gradient(135deg,#d97706,#b45309);color:#fff;flex:1;min-width:110px}
+#nb{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;flex:1;min-width:110px}
+#tb{background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;flex:1;min-width:110px}
+.sp{background:rgba(0,0,0,.3);border:1px solid #4c1d95;border-radius:12px;padding:12px;margin-top:12px}
+.st{font-size:.7rem;color:var(--secondary);letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;text-align:center}
+.sr{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
+.sr label{font-size:.78rem;color:var(--secondary);min-width:85px}
+select,input[type=color]{background:#1e1b4b;color:var(--text);border:1px solid var(--primary);border-radius:6px;padding:4px 8px;font-size:.78rem;flex:1;min-width:110px}
+.crow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.ci{display:flex;align-items:center;gap:4px;font-size:.72rem;color:var(--secondary)}
+input[type=color]{width:34px;height:26px;padding:1px;cursor:pointer;min-width:unset;flex:none}
+.ts{font-size:.68rem;color:var(--secondary);text-align:center;margin-top:4px;min-height:14px}
+.machine.wa{animation:wf .3s ease 4}
+@keyframes wf{0%,100%{box-shadow:0 0 40px rgba(124,58,237,.5),inset 0 0 20px rgba(0,0,0,.5)}50%{box-shadow:0 0 80px rgba(245,158,11,1),inset 0 0 40px rgba(245,158,11,.2)}}
+
+/* MODE SWITCHER */
+.mode-switcher{display:flex;gap:0;margin-bottom:20px;border:2px solid var(--accent);border-radius:12px;overflow:hidden;width:100%;max-width:500px}
+.mode-btn{flex:1;padding:10px;font-size:.85rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;background:transparent;color:var(--secondary);border:none;border-radius:0;box-shadow:none;cursor:pointer;transition:all .3s}
+.mode-btn:hover{background:rgba(245,158,11,.15);transform:none;filter:none}
+.mode-btn.active{background:linear-gradient(135deg,var(--primary),#5b21b6);color:#fff;box-shadow:none}
+
+/* INTRO MODE */
+.intro-machine{display:none}
+.intro-machine.visible{display:block}
+.practice-machine{display:block}
+.practice-machine.hidden{display:none}
+
+.intro-group-badge{
+  display:inline-block;font-size:.7rem;padding:3px 12px;border-radius:20px;
+  background:rgba(124,58,237,.3);border:1px solid var(--primary);
+  color:var(--secondary);letter-spacing:2px;text-transform:uppercase;margin-bottom:14px;
+}
+.intro-card{
+  background:#000;border:3px solid var(--accent);border-radius:14px;padding:20px 16px;
+  margin-bottom:16px;box-shadow:inset 0 0 30px rgba(0,0,0,.8),0 0 20px rgba(245,158,11,.3);
+  text-align:center;
+}
+.intro-forms-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.ifc{background:rgba(255,255,255,.04);border:2px solid #4c1d95;border-radius:10px;padding:12px 6px;text-align:center;transition:all .4s}
+.ifc.lit{border-color:var(--accent);box-shadow:0 0 12px rgba(245,158,11,.4)}
+.ifn{font-size:.58rem;color:var(--secondary);letter-spacing:1px;text-transform:uppercase;margin-bottom:6px}
+.ifv{font-size:1.1rem;font-weight:700;color:var(--accent);font-family:'Courier New',monospace;letter-spacing:1px}
+.intro-counter{font-size:.75rem;color:var(--secondary);text-align:center;margin-bottom:10px;letter-spacing:1px}
+.intro-nav{display:flex;gap:8px;justify-content:center;margin-bottom:12px;flex-wrap:wrap}
+#inPrevBtn{background:linear-gradient(135deg,#4c1d95,#3b0764);color:#fff;flex:1;min-width:90px}
+#inNextBtn{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;flex:1;min-width:90px}
+#inTtsBtn{background:linear-gradient(135deg,#0891b2,#0e7490);color:#fff;flex:1;min-width:110px}
+#inNewCycleBtn{background:linear-gradient(135deg,#dc2626,#991b1b);color:#fff;flex:1;min-width:110px}
+.intro-ts{font-size:.68rem;color:var(--secondary);text-align:center;margin-top:2px;min-height:14px;}
+</style>
+</head>
+<body>
+<h1>🎰 VERB MACHINE 🎰</h1>
+<p class="sub">Irregular Verbs Practice</p>
+
+<!-- MODE SWITCHER -->
+<div class="mode-switcher">
+  <button class="mode-btn active" id="btnIntro" onclick="setMode('intro')">📖 Introductory Mode</button>
+  <button class="mode-btn" id="btnPractice" onclick="setMode('practice')">🎰 Practice Mode</button>
+</div>
+
+<!-- ===== INTRODUCTORY MODE ===== -->
+<div class="machine intro-machine visible" id="introMachine">
+  <div class="lights"><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div></div>
+
+  <div style="text-align:center;margin-bottom:6px">
+    <div class="intro-group-badge" id="inGroupBadge">—</div>
+  </div>
+  <div class="intro-counter" id="inCounter">— / —</div>
+
+  <div class="intro-card">
+    <div class="intro-forms-row">
+      <div class="ifc lit" id="ifc1"><div class="ifn">1st Form</div><div class="ifv" id="if1">—</div></div>
+      <div class="ifc lit" id="ifc2"><div class="ifn">2nd Form · Past Simple</div><div class="ifv" id="if2">—</div></div>
+      <div class="ifc lit" id="ifc3"><div class="ifn">3rd Form · Past Participle</div><div class="ifv" id="if3">—</div></div>
+    </div>
+  </div>
+
+  <div class="prog">
+    <div class="pi"><span id="inPt">0 / 0</span><span id="inCt">Cycle 1</span></div>
+    <div class="pb"><div class="pf" id="inPf" style="width:0%"></div></div>
+  </div>
+
+  <div class="intro-nav">
+    <button id="inPrevBtn" onclick="introPrev()">◀ PREV</button>
+    <button id="inNextBtn" onclick="introNext()">NEXT ▶</button>
+    <button id="inTtsBtn" onclick="introSpeak()">🔊 SPEAK</button>
+    <button id="inNewCycleBtn" onclick="introNewCycle()">🔄 NEW CYCLE</button>
+  </div>
+  <div class="intro-ts" id="inTs"></div>
+
+  <div class="sp">
+    <div class="st">⚙ Settings</div>
+    <div class="sr"><label>TTS Voice:</label><select id="vs2" onchange="setVoice2()"><option>Loading...</option></select></div>
+    <div class="sr"><label>Colour Scheme:</label>
+      <select id="theme2" onchange="applyTheme2()">
+        <option value="purple">🟣 Cosmic Purple</option>
+        <option value="emerald">🟢 Emerald Casino</option>
+        <option value="crimson">🔴 Crimson Night</option>
+        <option value="ocean">🔵 Ocean Deep</option>
+        <option value="gold">🟡 Golden Vegas</option>
+        <option value="custom">🎨 Custom</option>
+      </select>
+    </div>
+    <div id="cc2" style="display:none">
+      <div class="crow">
+        <div class="ci"><input type="color" id="cp2" value="#7c3aed" oninput="applyCustom2()"><span>Primary</span></div>
+        <div class="ci"><input type="color" id="ca2" value="#f59e0b" oninput="applyCustom2()"><span>Accent</span></div>
+        <div class="ci"><input type="color" id="cbg2" value="#1e1b4b" oninput="applyCustom2()"><span>Background</span></div>
+        <div class="ci"><input type="color" id="ct2" value="#f5f3ff" oninput="applyCustom2()"><span>Text</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== PRACTICE MODE (unchanged) ===== -->
+<div class="machine practice-machine hidden" id="practiceMachine">
+  <div class="lights"><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div></div>
+  <div class="reel-box">
+    <div class="reel-win">
+      <div class="reel-word" id="rw">PRESS SPIN</div>
+      <div class="rlabel">Base Form (V1)</div>
+      <div class="badge" id="badge">—</div>
+    </div>
+  </div>
+  <div class="forms">
+    <div class="fc" id="c1"><div class="fn">1st Form</div><div class="fv" id="f1">—</div></div>
+    <div class="fc" id="c2"><div class="fn">2nd Form · Past Simple</div><div class="fv h" id="f2">???</div></div>
+    <div class="fc" id="c3"><div class="fn">3rd Form · Past Participle</div><div class="fv h" id="f3">???</div></div>
+  </div>
+  <div class="prog">
+    <div class="pi"><span id="pt">0 / 0 verbs used</span><span id="ct">Cycle 1</span></div>
+    <div class="pb"><div class="pf" id="pf" style="width:0%"></div></div>
+  </div>
+  <div class="brow">
+    <button id="sb" onclick="spin()">🎰 SPIN!</button>
+    <button id="cb" onclick="reveal()" disabled>👁 CHECK</button>
+  </div>
+  <div class="brow">
+    <button id="tb" onclick="speakCurrent()" disabled>🔊 SPEAK</button>
+    <button id="nb" onclick="newCycle()">🔄 NEW CYCLE</button>
+  </div>
+  <div class="ts" id="ts"></div>
+  <div class="sp">
+    <div class="st">⚙ Settings</div>
+    <div class="sr"><label>TTS Voice:</label><select id="vs" onchange="setVoice()"><option>Loading...</option></select></div>
+    <div class="sr"><label>Colour Scheme:</label>
+      <select id="theme" onchange="applyTheme()">
+        <option value="purple">🟣 Cosmic Purple</option>
+        <option value="emerald">🟢 Emerald Casino</option>
+        <option value="crimson">🔴 Crimson Night</option>
+        <option value="ocean">🔵 Ocean Deep</option>
+        <option value="gold">🟡 Golden Vegas</option>
+        <option value="custom">🎨 Custom</option>
+      </select>
+    </div>
+    <div id="cc" style="display:none">
+      <div class="crow">
+        <div class="ci"><input type="color" id="cp" value="#7c3aed" oninput="applyCustom()"><span>Primary</span></div>
+        <div class="ci"><input type="color" id="ca" value="#f59e0b" oninput="applyCustom()"><span>Accent</span></div>
+        <div class="ci"><input type="color" id="cbg" value="#1e1b4b" oninput="applyCustom()"><span>Background</span></div>
+        <div class="ci"><input type="color" id="ct" value="#f5f3ff" oninput="applyCustom()"><span>Text</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const V=[
+  {v1:"cost",v2:"cost",v3:"cost",c:"no change"},{v1:"cut",v2:"cut",v3:"cut",c:"no change"},
+  {v1:"hit",v2:"hit",v3:"hit",c:"no change"},{v1:"let",v2:"let",v3:"let",c:"no change"},
+  {v1:"put",v2:"put",v3:"put",c:"no change"},{v1:"shut",v2:"shut",v3:"shut",c:"no change"},
+  {v1:"bring",v2:"brought",v3:"brought",c:"one change"},{v1:"build",v2:"built",v3:"built",c:"one change"},
+  {v1:"buy",v2:"bought",v3:"bought",c:"one change"},{v1:"catch",v2:"caught",v3:"caught",c:"one change"},
+  {v1:"feel",v2:"felt",v3:"felt",c:"one change"},{v1:"find",v2:"found",v3:"found",c:"one change"},
+  {v1:"get",v2:"got",v3:"got",c:"one change"},{v1:"have",v2:"had",v3:"had",c:"one change"},
+  {v1:"hear",v2:"heard",v3:"heard",c:"one change"},{v1:"keep",v2:"kept",v3:"kept",c:"one change"},
+  {v1:"learn",v2:"learnt",v3:"learnt",c:"one change"},{v1:"leave",v2:"left",v3:"left",c:"one change"},
+  {v1:"lend",v2:"lent",v3:"lent",c:"one change"},{v1:"lose",v2:"lost",v3:"lost",c:"one change"},
+  {v1:"make",v2:"made",v3:"made",c:"one change"},{v1:"mean",v2:"meant",v3:"meant",c:"one change"},
+  {v1:"meet",v2:"met",v3:"met",c:"one change"},{v1:"oversleep",v2:"overslept",v3:"overslept",c:"one change"},
+  {v1:"pay",v2:"paid",v3:"paid",c:"one change"},{v1:"read",v2:"read [red]",v3:"read [red]",c:"one change"},
+  {v1:"run",v2:"ran",v3:"run",c:"one change"},{v1:"say",v2:"said",v3:"said",c:"one change"},
+  {v1:"sell",v2:"sold",v3:"sold",c:"one change"},{v1:"send",v2:"sent",v3:"sent",c:"one change"},
+  {v1:"sit",v2:"sat",v3:"sat",c:"one change"},{v1:"sleep",v2:"slept",v3:"slept",c:"one change"},
+  {v1:"spell",v2:"spelled/spelt",v3:"spelled/spelt",c:"one change"},{v1:"spend",v2:"spent",v3:"spent",c:"one change"},
+  {v1:"teach",v2:"taught",v3:"taught",c:"one change"},{v1:"tell",v2:"told",v3:"told",c:"one change"},
+  {v1:"think",v2:"thought",v3:"thought",c:"one change"},{v1:"understand",v2:"understood",v3:"understood",c:"one change"},
+  {v1:"win",v2:"won",v3:"won",c:"one change"},
+  {v1:"be",v2:"was/were",v3:"been",c:"two changes"},{v1:"begin",v2:"began",v3:"begun",c:"two changes"},
+  {v1:"break",v2:"broke",v3:"broken",c:"two changes"},{v1:"choose",v2:"chose",v3:"chosen",c:"two changes"},
+  {v1:"come",v2:"came",v3:"come",c:"two changes"},{v1:"do",v2:"did",v3:"done",c:"two changes"},
+  {v1:"drink",v2:"drank",v3:"drunk",c:"two changes"},{v1:"drive",v2:"drove",v3:"driven",c:"two changes"},
+  {v1:"eat",v2:"ate",v3:"eaten",c:"two changes"},{v1:"fall",v2:"fell",v3:"fallen",c:"two changes"},
+  {v1:"forget",v2:"forgot",v3:"forgotten",c:"two changes"},{v1:"give",v2:"gave",v3:"given",c:"two changes"},
+  {v1:"go",v2:"went",v3:"gone",c:"two changes"},{v1:"grow",v2:"grew",v3:"grown",c:"two changes"},
+  {v1:"know",v2:"knew",v3:"known",c:"two changes"},{v1:"lie",v2:"lay",v3:"lain",c:"two changes"},
+  {v1:"lay",v2:"laid",v3:"laid",c:"two changes"},{v1:"ride",v2:"rode",v3:"ridden",c:"two changes"},
+  {v1:"ring",v2:"rang",v3:"rung",c:"two changes"},{v1:"see",v2:"saw",v3:"seen",c:"two changes"},
+  {v1:"show",v2:"showed",v3:"shown",c:"two changes"},{v1:"sing",v2:"sang",v3:"sung",c:"two changes"},
+  {v1:"speak",v2:"spoke",v3:"spoken",c:"two changes"},{v1:"steal",v2:"stole",v3:"stolen",c:"two changes"},
+  {v1:"swim",v2:"swam",v3:"swum",c:"two changes"},{v1:"take",v2:"took",v3:"taken",c:"two changes"},
+  {v1:"wear",v2:"wore",v3:"worn",c:"two changes"},{v1:"write",v2:"wrote",v3:"written",c:"two changes"},
+];
+
+// ============================================================
+// SHARED STATE
+// ============================================================
+let vcs=[],selV=null,selV2=null;
+
+// ============================================================
+// INIT
+// ============================================================
+window.onload=()=>{
+  initPool();
+  introInit();
+  lv();
+  if(speechSynthesis.onvoiceschanged!==undefined) speechSynthesis.onvoiceschanged=lv;
+};
+
+// ============================================================
+// MODE SWITCHER
+// ============================================================
+function setMode(m){
+  if(m==='intro'){
+    document.getElementById('introMachine').classList.add('visible');
+    document.getElementById('introMachine').classList.remove('hidden');
+    document.getElementById('practiceMachine').classList.add('hidden');
+    document.getElementById('practiceMachine').classList.remove('visible');
+    document.getElementById('btnIntro').classList.add('active');
+    document.getElementById('btnPractice').classList.remove('active');
+  } else {
+    document.getElementById('practiceMachine').classList.remove('hidden');
+    document.getElementById('introMachine').classList.remove('visible');
+    document.getElementById('introMachine').classList.add('hidden');
+    document.getElementById('btnPractice').classList.add('active');
+    document.getElementById('btnIntro').classList.remove('active');
+  }
+}
+
+// ============================================================
+// VOICES
+// ============================================================
+function lv(){
+  vcs=speechSynthesis.getVoices().filter(v=>v.lang.startsWith('en'));
+  ['vs','vs2'].forEach(id=>{
+    const s=document.getElementById(id);s.innerHTML='';
+    if(!vcs.length){s.innerHTML='<option>No English voices</option>';return;}
+    vcs.forEach((v,i)=>{const o=document.createElement('option');o.value=i;o.textContent=v.name+' ('+v.lang+')';s.appendChild(o);});
+  });
+  selV=vcs[0]; selV2=vcs[0];
+}
+function setVoice(){selV=vcs[document.getElementById('vs').value]||vcs[0];}
+function setVoice2(){selV2=vcs[document.getElementById('vs2').value]||vcs[0];}
+
+// ============================================================
+// SPEAK UTILITY
+// ============================================================
+function spk(t,voice,cb){
+  if(!window.speechSynthesis)return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(t);
+  if(voice)u.voice=voice;u.rate=.85;u.onend=cb||null;
+  speechSynthesis.speak(u);
+}
+function cl(s){return s.replace(/\[.*?\]/g,'').replace('/',', ');}
+
+// ============================================================
+// SOUND EFFECTS
+// ============================================================
+function pt(f,d,tp='square',v=.15){try{const c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.type=tp;o.frequency.value=f;g.gain.setValueAtTime(v,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+d);o.start();o.stop(c.currentTime+d);}catch(e){}}
+function pSpin(){let i=0,t=[200,250,300,350,300,250],id=setInterval(()=>{pt(t[i%t.length],.08,'sawtooth',.08);if(++i>20)clearInterval(id);},80);}
+function pRev(){pt(600,.15,'sine',.2);setTimeout(()=>pt(800,.15,'sine',.2),150);setTimeout(()=>pt(1000,.3,'sine',.25),300);}
+function pWin(){[440,550,660,880,1100].forEach((f,i)=>setTimeout(()=>pt(f,.2,'sine',.3),i*100));}
+function pNew(){[880,660,440,330].forEach((f,i)=>setTimeout(()=>pt(f,.15,'square',.1),i*80));}
+function pChime(){pt(880,.12,'sine',.2);setTimeout(()=>pt(1100,.2,'sine',.2),120);}
+
+// ============================================================
+// THEMES (shared)
+// ============================================================
+const TH={purple:{primary:'#7c3aed',secondary:'#a78bfa',accent:'#f59e0b',bg:'#1e1b4b'},emerald:{primary:'#065f46',secondary:'#6ee7b7',accent:'#fbbf24',bg:'#022c22'},crimson:{primary:'#991b1b',secondary:'#fca5a5',accent:'#fbbf24',bg:'#450a0a'},ocean:{primary:'#1e40af',secondary:'#93c5fd',accent:'#38bdf8',bg:'#0c1445'},gold:{primary:'#92400e',secondary:'#fcd34d',accent:'#f59e0b',bg:'#1c0a00'}};
+function _applyTH(t){const r=document.documentElement;Object.entries(t).forEach(([k,val])=>r.style.setProperty('--'+k,val));}
+function applyTheme(){const v=document.getElementById('theme').value;document.getElementById('cc').style.display=v==='custom'?'block':'none';if(v==='custom'){applyCustom();return;}const t=TH[v];if(t)_applyTH(t);}
+function applyCustom(){const r=document.documentElement;r.style.setProperty('--primary',document.getElementById('cp').value);r.style.setProperty('--accent',document.getElementById('ca').value);r.style.setProperty('--bg',document.getElementById('cbg').value);r.style.setProperty('--text',document.getElementById('ct').value);}
+function applyTheme2(){const v=document.getElementById('theme2').value;document.getElementById('cc2').style.display=v==='custom'?'block':'none';if(v==='custom'){applyCustom2();return;}const t=TH[v];if(t)_applyTH(t);}
+function applyCustom2(){const r=document.documentElement;r.style.setProperty('--primary',document.getElementById('cp2').value);r.style.setProperty('--accent',document.getElementById('ca2').value);r.style.setProperty('--bg',document.getElementById('cbg2').value);r.style.setProperty('--text',document.getElementById('ct2').value);}
+
+// ============================================================
+// PRACTICE MODE (unchanged)
+// ============================================================
+let pool=[],used=[],cur=null,rev=false,cyc=1,spinning=false,si=null;
+function initPool(){pool=[...V].sort(()=>Math.random()-.5);used=[];upd();}
+function upd(){document.getElementById('pt').textContent=used.length+' / '+V.length+' verbs used';document.getElementById('ct').textContent='Cycle '+cyc;document.getElementById('pf').style.width=(used.length/V.length*100)+'%';}
+function spin(){
+  if(spinning)return;
+  if(!pool.length){alert('🎉 All verbs used! Starting new cycle.');newCycle();return;}
+  spinning=true;rev=false;cur=null;
+  ['sb','cb','tb'].forEach(id=>document.getElementById(id).disabled=true);
+  document.getElementById('f1').textContent='—';
+  ['f2','f3'].forEach(id=>{document.getElementById(id).textContent='???';document.getElementById(id).className='fv h';});
+  ['c1','c2','c3'].forEach(id=>document.getElementById(id).classList.remove('revealed'));
+  document.getElementById('badge').textContent='—';
+  const rw=document.getElementById('rw');rw.classList.add('spinning');pSpin();
+  let el=0,aw=V.map(v=>v.v1);
+  si=setInterval(()=>{rw.textContent=aw[Math.floor(Math.random()*aw.length)].toUpperCase();if((el+=80)>=1800){clearInterval(si);finSpin();}},80);
+}
+function finSpin(){
+  const rw=document.getElementById('rw');rw.classList.remove('spinning');
+  const idx=Math.floor(Math.random()*pool.length);
+  cur=pool.splice(idx,1)[0];used.push(cur);
+  rw.textContent=cur.v1.toUpperCase();
+  document.getElementById('f1').textContent=cur.v1;
+  document.getElementById('c1').classList.add('revealed');
+  document.getElementById('badge').textContent=cur.c;
+  upd();pWin();
+  const m=document.getElementById('practiceMachine');m.classList.add('wa');setTimeout(()=>m.classList.remove('wa'),1500);
+  spinning=false;
+  document.getElementById('sb').disabled=!pool.length;
+  document.getElementById('cb').disabled=false;
+  document.getElementById('tb').disabled=false;
+  setTimeout(()=>{spk(cur.v1,selV);const st=document.getElementById('ts');st.textContent='🔊 '+cur.v1;setTimeout(()=>st.textContent='',1500);},400);
+}
+function reveal(){
+  if(!cur||rev)return;rev=true;
+  document.getElementById('f2').textContent=cur.v2;document.getElementById('f2').className='fv';
+  document.getElementById('f3').textContent=cur.v3;document.getElementById('f3').className='fv';
+  document.getElementById('c2').classList.add('revealed');document.getElementById('c3').classList.add('revealed');
+  pRev();
+  const st=document.getElementById('ts');
+  setTimeout(()=>{st.textContent='🔊 Speaking all 3 forms...';spk(cur.v1,selV,()=>setTimeout(()=>spk(cl(cur.v2),selV,()=>setTimeout(()=>spk(cl(cur.v3),selV,()=>{st.textContent='✔ Done';setTimeout(()=>st.textContent='',1500);}),700)),700));},300);
+}
+function speakCurrent(){
+  if(!cur)return;const st=document.getElementById('ts');
+  if(rev){st.textContent='🔊 Speaking all 3 forms...';spk(cur.v1,selV,()=>setTimeout(()=>spk(cl(cur.v2),selV,()=>setTimeout(()=>spk(cl(cur.v3),selV,()=>{st.textContent='✔ Done';setTimeout(()=>st.textContent='',1500);}),700)),700));}
+  else{st.textContent='🔊 Speaking base form...';spk(cur.v1,selV,()=>{st.textContent='✔ Done';setTimeout(()=>st.textContent='',1500);});}
+}
+function newCycle(){
+  cyc++;initPool();rev=false;cur=null;
+  document.getElementById('rw').textContent='PRESS SPIN';
+  document.getElementById('f1').textContent='—';
+  ['f2','f3'].forEach(id=>{document.getElementById(id).textContent='???';document.getElementById(id).className='fv h';});
+  ['c1','c2','c3'].forEach(id=>document.getElementById(id).classList.remove('revealed'));
+  document.getElementById('badge').textContent='—';
+  document.getElementById('sb').disabled=false;
+  document.getElementById('cb').disabled=true;
+  document.getElementById('tb').disabled=true;
+  document.getElementById('ts').textContent='';
+  pNew();upd();
+}
+
+// ============================================================
+// INTRODUCTORY MODE
+// ============================================================
+let inIdx=0, inCyc=1;
+
+function introInit(){
+  inIdx=0;
+  introShow();
+}
+
+function introShow(){
+  const v=V[inIdx];
+  document.getElementById('if1').textContent=v.v1;
+  document.getElementById('if2').textContent=v.v2;
+  document.getElementById('if3').textContent=v.v3;
+  document.getElementById('inGroupBadge').textContent='Group: Verbs with '+v.c;
+  document.getElementById('inCounter').textContent=(inIdx+1)+' / '+V.length;
+  document.getElementById('inPt').textContent=(inIdx+1)+' / '+V.length;
+  document.getElementById('inCt').textContent='Cycle '+inCyc;
+  document.getElementById('inPf').style.width=((inIdx+1)/V.length*100)+'%';
+  document.getElementById('inPrevBtn').disabled=(inIdx===0);
+  pChime();
+  // auto-speak
+  const st=document.getElementById('inTs');
+  st.textContent='🔊 Speaking...';
+  spk(v.v1,selV2,()=>setTimeout(()=>spk(cl(v.v2),selV2,()=>setTimeout(()=>spk(cl(v.v3),selV2,()=>{st.textContent='✔ Done';setTimeout(()=>st.textContent='',1500);}),700)),700));
+}
+
+function introNext(){
+  if(inIdx<V.length-1){inIdx++;introShow();}
+  else{alert('🎉 All verbs presented! Starting a new cycle.');introNewCycle();}
+}
+
+function introPrev(){
+  if(inIdx>0){inIdx--;introShow();}
+}
+
+function introSpeak(){
+  const v=V[inIdx];
+  const st=document.getElementById('inTs');
+  st.textContent='🔊 Speaking all 3 forms...';
+  spk(v.v1,selV2,()=>setTimeout(()=>spk(cl(v.v2),selV2,()=>setTimeout(()=>spk(cl(v.v3),selV2,()=>{st.textContent='✔ Done';setTimeout(()=>st.textContent='',1500);}),700)),700));
+}
+
+function introNewCycle(){
+  inIdx=0;inCyc++;
+  document.getElementById('inCt').textContent='Cycle '+inCyc;
+  pNew();
+  introShow();
+}
+</script>
+</body>
+</html>
